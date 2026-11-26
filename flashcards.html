@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>فلاش كاردز اللاسلكي - أحمد</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(160deg, #0f2027, #203a43, #2c5364);
+    color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 14px;
+  }
+  h1 { color: #ffd700; font-size: 1.4rem; margin: 8px 0 2px; text-align: center; }
+  .sub { color: #a8c5d6; font-size: .88rem; margin-bottom: 12px; text-align: center; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 14px; }
+  .filters button {
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,215,0,.5); color: #ffd700;
+    border-radius: 20px; padding: 6px 14px; font-size: .85rem; cursor: pointer; font-family: inherit;
+  }
+  .filters button.active { background: #ffd700; color: #111; font-weight: bold; }
+  .card-wrap { width: 100%; max-width: 460px; perspective: 1200px; margin-bottom: 16px; }
+  .card {
+    position: relative; width: 100%; min-height: 260px; cursor: pointer;
+    transform-style: preserve-3d; transition: transform .6s;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; border-radius: 20px; padding: 24px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    font-size: 1.15rem; line-height: 1.9;
+  }
+  .front { background: linear-gradient(180deg, #16245e, #0e1740); border: 2px solid #ffd700; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+  .back { background: linear-gradient(180deg, #1b5e20, #0d3312); border: 2px solid #69f0ae; transform: rotateY(180deg); box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+  .tag { position: absolute; top: 12px; right: 14px; font-size: .72rem; color: #ffd700; background: rgba(0,0,0,.35); padding: 3px 10px; border-radius: 12px; }
+  .back .tag { color: #69f0ae; }
+  .tap { position: absolute; bottom: 10px; font-size: .72rem; color: rgba(255,255,255,.45); }
+  .nav { display: flex; gap: 10px; align-items: center; }
+  .nav button {
+    background: rgba(255,255,255,.12); border: 1px solid #ffd700; color: #ffd700;
+    border-radius: 14px; padding: 10px 22px; font-size: 1rem; cursor: pointer; font-family: inherit;
+  }
+  .nav .counter { color: #a8c5d6; font-size: .9rem; min-width: 60px; text-align: center; }
+  .know-row { display: flex; gap: 10px; margin-top: 12px; }
+  .know-row button {
+    border-radius: 14px; padding: 10px 20px; font-size: .95rem; cursor: pointer; font-family: inherit; border: none; font-weight: bold;
+  }
+  .know { background: #2e7d32; color: #fff; }
+  .dont { background: #b33939; color: #fff; }
+  .score { margin-top: 12px; color: #a8c5d6; font-size: .9rem; text-align: center; line-height: 1.7; }
+  .score b { color: #ffd700; }
+</style>
+</head>
+<body>
+<h1>🃏 فلاش كاردز اللاسلكي</h1>
+<div class="sub">اضغط على الكارت عشان تشوف الإجابة.. وقيّم نفسك بصراحة يا أحمد 😄</div>
+<div class="filters" id="filters"></div>
+<div class="card-wrap">
+  <div class="card" id="card" onclick="this.classList.toggle('flipped')">
+    <div class="face front"><div class="tag" id="tagF"></div><div id="frontText"></div><div class="tap">اضغط للإجابة 👆</div></div>
+    <div class="face back"><div class="tag" id="tagB"></div><div id="backText"></div><div class="tap">اضغط ترجع للسؤال</div></div>
+  </div>
+</div>
+<div class="nav">
+  <button onclick="prev()">← اللي قبله</button>
+  <div class="counter" id="counter"></div>
+  <button onclick="next()">اللي بعده →</button>
+</div>
+<div class="know-row">
+  <button class="know" onclick="mark(true)">✅ عارفها</button>
+  <button class="dont" onclick="mark(false)">❌ محتاج أراجعها</button>
+</div>
+<div class="score" id="score"></div>
+<div class="nav" style="margin-top:10px">
+  <button onclick="shuffle()">🔀 خلط الكروت</button>
+  <button onclick="resetDeck()">🔄 من الأول</button>
+</div>
+
+<script>
+const CARDS = [
+ {t:"كهربا - سيريز ⚡", f:"إيه اللي بيفضل ثابت في كل المقاومات في توصيلة السيريز (Series)؟", b:"التيار (Current) ⚡<br>الجهد هو اللي بيتقسم عليهم"},
+ {t:"كهربا - سيريز ⚡", f:"المقاومة المكافئة في السيريز بتتحسب إزاي؟", b:"بنجمعهم: Req = R1 + R2 + R3 + ..."},
+ {t:"كهربا - سيريز ⚡", f:"3 مقاومات سيريز: 2Ω و 3Ω و 5Ω.. المكافئة = ؟", b:"10Ω (2+3+5)"},
+ {t:"كهربا - سيريز ⚡", f:"بطارية 12V على مقاومتين سيريز متساويين.. جهد كل واحدة؟", b:"6V لكل واحدة (المتساوي بيقسم الجهد بالتساوي)"},
+ {t:"كهربا - سيريز ⚡", f:"قانون أوم (Ohm's Law):", b:"V = I × R<br>الجهد = التيار × المقاومة"},
+ {t:"كهربا - سيريز ⚡", f:"لو سلك اتقطع في دائرة سيريز، إيه اللي يحصل للتيار؟", b:"بيقطع في الدائرة كلها<br>(السيريز سكة واحدة، مفيش طريق تاني)"},
+ {t:"مكونات الكمبيوتر 💻", f:"الكمبيوتر بيتكون من كام عنصر أساسي؟ وإيه هما؟", b:"3 عناصر:<br>Hardware + Software + Users"},
+ {t:"مكونات الكمبيوتر 💻", f:"اديني 3 أمثلة على Input Devices", b:"Keyboard - Mouse - Scanner<br>(أي حاجة بتدخّل بيانات للجهاز)"},
+ {t:"مكونات الكمبيوتر 💻", f:"اديني 3 أمثلة على Output Devices", b:"Monitor - Printer - Speaker<br>(أي حاجة بتطلّع نتيجة من الجهاز)"},
+ {t:"مكونات الكمبيوتر 💻", f:"الفرق بين RAM و ROM؟", b:"RAM: مؤقتة، بتمسح لما الجهاز يقفل، وبتشتغل عليها البرامج<br>ROM: دائمة، محفوظ عليها تعليمات التشغيل"},
+ {t:"مكونات الكمبيوتر 💻", f:"RAM اختصار لإيه؟", b:"Random Access Memory<br>ذاكرة الوصول العشوائي (المؤقتة)"},
+ {t:"مكونات الكمبيوتر 💻", f:"ROM اختصار لإيه؟", b:"Read Only Memory<br>ذاكرة القراءة فقط (الدائمة)"},
+ {t:"هاردوير 🖥️", f:"اللوحة الأم (الماذربورد) وظيفتها إيه؟", b:"Motherboard: اللوحة الرئيسية اللي بتركب عليها كل القطع (CPU, RAM, الكروت) وبتربطهم ببعض"},
+ {t:"هاردوير 🖥️", f:"الـ CPU وظيفته إيه؟", b:"Central Processing Unit<br>مخ الكمبيوتر: بيعالج البيانات وبينفذ الأوامر"},
+ {t:"هاردوير 🖥️", f:"فين بيتركب كارت الشاشة؟", b:"في Expansion Slot على اللوحة الأم (Motherboard)"},
+ {t:"لوجيك جيتس 🔌", f:"بوابة AND بتطلع 1 إمتى؟", b:"لما كل المداخل تبقى 1<br>غير كده بتطلع 0"},
+ {t:"لوجيك جيتس 🔌", f:"بوابة OR بتطلع 1 إمتى؟", b:"لما أي مدخل يبقى 1<br>بتطلع 0 بس لو كل المداخل 0"},
+ {t:"لوجيك جيتس 🔌", f:"بوابة NOT بتعمل إيه؟", b:"بتعكس الإشارة (Inverter):<br>0 → 1 و 1 → 0"},
+ {t:"لوجيك جيتس 🔌", f:"NAND = إيه؟", b:"AND + NOT<br>عكس الـ AND بالظبط: بتطلع 0 بس لو كل المداخل 1"},
+ {t:"لوجيك جيتس 🔌", f:"NOR = إيه؟", b:"OR + NOT<br>عكس الـ OR: بتطلع 1 بس لو كل المداخل 0"},
+ {t:"لوجيك جيتس 🔌", f:"بوابة XOR بتطلع 1 إمتى؟", b:"لما المدخلين مختلفين (واحد 0 والتاني 1)<br>لو شبه بعض بتطلع 0"},
+ {t:"لوجيك جيتس 🔌", f:"Truth Table لبوابة AND بمدخلين: لو A=1 و B=0 الناتج؟", b:"0<br>(AND محتاجة الاتنين 1)"},
+ {t:"لوجيك جيتس 🔌", f:"لو دخلنا 0 على بوابة NOT، الناتج؟", b:"1<br>(NOT بتعكس دايماً)"},
+ {t:"كهربا - سيريز ⚡", f:"ليه المقاومة المكافئة في السيريز أكبر من أي مقاومة لوحدها؟", b:"لأن كل مقاومة بتزود العائق في نفس الطريق<br>فالمجموع بيكبر"}
+];
+
+const TOPICS = ["الكل", ...new Set(CARDS.map(c => c.t))];
+let deck = CARDS.map((_, i) => i), idx = 0, filter = "الكل";
+let known = {}, unknown = {};
+
+const card = document.getElementById("card");
+
+function buildFilters(){
+  const f = document.getElementById("filters");
+  f.innerHTML = "";
+  TOPICS.forEach(t => {
+    const b = document.createElement("button");
+    b.textContent = t;
+    if(t === filter) b.classList.add("active");
+    b.onclick = () => { filter = t; applyFilter(); };
+    f.appendChild(b);
+  });
+}
+
+function applyFilter(){
+  deck = CARDS.map((c, i) => i).filter(i => filter === "الكل" || CARDS[i].t === filter);
+  idx = 0; card.classList.remove("flipped");
+  buildFilters(); render();
+}
+
+function render(){
+  if(deck.length === 0){ return; }
+  const c = CARDS[deck[idx]];
+  document.getElementById("frontText").innerHTML = c.f;
+  document.getElementById("backText").innerHTML = c.b;
+  document.getElementById("tagF").textContent = c.t;
+  document.getElementById("tagB").textContent = c.t;
+  document.getElementById("counter").textContent = (idx+1) + " / " + deck.length;
+  const k = Object.keys(known).length, u = Object.keys(unknown).length;
+  document.getElementById("score").innerHTML =
+    "عارف: <b>" + k + "</b> ✅ &nbsp;|&nbsp; محتاج مراجعة: <b>" + u + "</b> ❌" +
+    (u > 0 ? "<br>راجع المحاضرات اللي عليها ❌ قبل الامتحان 📚" : "");
+}
+
+function next(){ card.classList.remove("flipped"); setTimeout(()=>{ idx = (idx+1) % deck.length; render(); }, 200); }
+function prev(){ card.classList.remove("flipped"); setTimeout(()=>{ idx = (idx-1+deck.length) % deck.length; render(); }, 200); }
+function shuffle(){
+  for(let i = deck.length-1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  idx = 0; card.classList.remove("flipped"); render();
+}
+function mark(isKnown){
+  const id = deck[idx];
+  if(isKnown){ known[id] = true; delete unknown[id]; } else { unknown[id] = true; delete known[id]; }
+  next();
+}
+function resetDeck(){ known = {}; unknown = {}; applyFilter(); }
+
+buildFilters(); render();
+</script>
+</body>
+</html>
