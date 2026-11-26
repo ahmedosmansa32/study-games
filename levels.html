@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مغامرة اللاسلكي - لعبة المراحل</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(160deg, #0b1e3f, #123a6b 60%, #0d2a52);
+    color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 14px;
+  }
+  .screen { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; }
+  h1 { color: #ffd700; font-size: 1.5rem; text-shadow: 0 0 16px rgba(255,215,0,.4); margin: 10px 0 4px; text-align: center; }
+  .sub { color: #a9c3ff; font-size: .9rem; margin-bottom: 14px; text-align: center; }
+  .host {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,215,0,.35);
+    border-radius: 14px; padding: 10px 14px; margin: 8px 0; width: 100%;
+    font-size: .95rem; line-height: 1.7;
+  }
+  .host b { color: #ffd700; }
+  .btn {
+    background: linear-gradient(180deg, #ffd700, #c9a400); color: #1a1a1a; border: none;
+    font-size: 1.1rem; font-weight: bold; padding: 13px 38px; border-radius: 40px;
+    cursor: pointer; margin-top: 14px; box-shadow: 0 4px 16px rgba(255,215,0,.3); font-family: inherit;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn.secondary { background: rgba(255,255,255,.12); color: #ffd700; border: 1px solid #ffd700; box-shadow: none; font-size: .95rem; padding: 10px 24px; }
+  .world { width: 100%; margin-bottom: 14px; }
+  .world-title {
+    font-size: 1.05rem; font-weight: bold; margin-bottom: 8px; padding: 8px 14px;
+    border-radius: 12px; background: rgba(255,255,255,.07); border-right: 4px solid #ffd700;
+  }
+  .world.locked .world-title { border-right-color: #4a5b8c; color: #7c8fc4; }
+  .levels { display: flex; gap: 10px; }
+  .level-node {
+    flex: 1; aspect-ratio: 1; max-width: 110px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 1.3rem; font-weight: bold; cursor: pointer; border: 3px solid #ffd700;
+    background: radial-gradient(circle at 35% 30%, #2a4d8f, #132a55); font-family: inherit; color: #fff;
+    transition: transform .15s;
+  }
+  .level-node:active { transform: scale(.93); }
+  .level-node .stars { font-size: .75rem; margin-top: 2px; }
+  .level-node.locked { border-color: #4a5b8c; background: #182540; color: #5b6d9c; cursor: default; }
+  .level-node.done { background: radial-gradient(circle at 35% 30%, #2e7d32, #14521a); }
+  .qnum { color: #a9c3ff; font-size: .85rem; margin: 6px 0; }
+  .question {
+    width: 100%; background: linear-gradient(180deg, #16245e, #0e1740);
+    border: 2px solid #ffd700; border-radius: 16px; padding: 16px;
+    font-size: 1.08rem; line-height: 1.8; text-align: center; margin-bottom: 12px;
+  }
+  .answers { width: 100%; display: grid; gap: 9px; }
+  .ans {
+    background: linear-gradient(180deg, #101c4e, #0b1338); border: 2px solid #3a5bd9;
+    border-radius: 13px; padding: 12px 15px; font-size: 1rem; cursor: pointer;
+    text-align: right; color: #fff; font-family: inherit; transition: background .2s;
+  }
+  .ans:disabled { cursor: default; }
+  .ans.right { background: #1b7a2f; border-color: #4caf50; }
+  .ans.wrong { background: #8e1c1c; border-color: #e53935; }
+  .lives { font-size: 1.1rem; margin: 4px 0; }
+  .big { font-size: 2.4rem; margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<div class="screen" id="mapScreen">
+  <h1>🗺️ مغامرة اللاسلكي</h1>
+  <div class="sub">٤ عوالم من محاضراتك يا أحمد.. خلّص كل مرحلة عشان تفتح اللي بعدها ⚡</div>
+  <div class="host"><b>المذيع:</b> يا هلا يا أحمد! قدامك خريطة فيها ١٢ مرحلة. كل مرحلة ٣ أسئلة، محتاج ٢ صح من ٣ عشان تعدي. يلا ورّيني شطارتك 😎</div>
+  <div id="worlds"></div>
+  <button class="btn secondary" onclick="resetAll()">🔄 امسح التقدم وابدأ من الأول</button>
+</div>
+
+<div class="screen" id="playScreen" style="display:none">
+  <h1 id="playTitle"></h1>
+  <div class="lives" id="lives"></div>
+  <div class="qnum" id="qnum"></div>
+  <div class="question" id="qtext"></div>
+  <div class="answers" id="answers"></div>
+  <div class="host" id="hostPlay" style="display:none"></div>
+</div>
+
+<div class="screen" id="resultScreen" style="display:none">
+  <div class="big" id="resEmoji"></div>
+  <h1 id="resTitle"></h1>
+  <div class="host" id="resHost"></div>
+  <button class="btn" id="resBtn" onclick="goMap()">الخريطة 🗺️</button>
+</div>
+
+<script>
+const WORLDS = [
+ { name: "⚡ عالم الكهربا - توصيلة السيريز", levels: [
+   [ {q:"إيه اللي بيفضل ثابت في كل المقاومات في السيريز؟", a:["الجهد","التيار","القدرة"], c:1},
+     {q:"قانون أوم: V = ؟", a:["I × R","I ÷ R","I + R"], c:0},
+     {q:"2Ω + 3Ω + 5Ω سيريز = ؟", a:["30Ω","10Ω","3Ω"], c:1} ],
+   [ {q:"بطارية 12V على مقاومتين سيريز متساويين.. جهد كل واحدة؟", a:["12V","6V","24V"], c:1},
+     {q:"سلك اتقطع في سيريز.. التيار؟", a:["يقطع كله","يزيد","مش بيتأثر"], c:0},
+     {q:"المكافئة في السيريز بتبقى ____ من أكبر مقاومة", a:["أصغر","أكبر","زيها"], c:1} ],
+   [ {q:"مقاومتين 4Ω و 8Ω سيريز على 12V.. التيار كام أمبير؟", a:["1A","2A","0.5A"], c:0},
+     {q:"في السيريز، الجهد بيتقسم على المقاومات بنسبة ____", a:["قيمتها","شكلها","لونها"], c:0},
+     {q:"3 مقاومات 10Ω سيريز = ؟", a:["10Ω","3.3Ω","30Ω"], c:2} ]
+ ]},
+ { name: "💻 عالم مكونات الكمبيوتر", levels: [
+   [ {q:"الكمبيوتر = ؟", a:["Hardware + Software","Hardware + Software + Users","Software بس"], c:1},
+     {q:"أنهي Input؟", a:["Monitor","Keyboard","Printer"], c:1},
+     {q:"أنهي Output؟", a:["Speaker","Mouse","Scanner"], c:0} ],
+   [ {q:"RAM بتمسح لما الجهاز يقفل؟", a:["آه مؤقتة","لا دائمة","أحيانا"], c:0},
+     {q:"RAM = ؟", a:["Read Access Memory","Random Access Memory","Rapid Action Memory"], c:1},
+     {q:"ROM = ؟", a:["Read Only Memory","Random Only Memory","Run On Memory"], c:0} ],
+   [ {q:"اللي بيخزن تعليمات تشغيل الجهاز بشكل دائم؟", a:["RAM","ROM","CPU"], c:1},
+     {q:"السوفتوير هو ____", a:["القطع الملموسة","البرامج والأنظمة","الكهربا"], c:1},
+     {q:"المستخدم من مكونات الكمبيوتر الأساسية؟", a:["آه","لا"], c:0} ]
+ ]},
+ { name: "🖥️ عالم الهاردوير", levels: [
+   [ {q:"اللوحة الأم اسمها؟", a:["CPU","Motherboard","Hard Disk"], c:1},
+     {q:"مخ الكمبيوتر؟", a:["RAM","Motherboard","CPU"], c:2},
+     {q:"الـ CPU بيعمل إيه؟", a:["تخزين","معالجة البيانات وتنفيذ الأوامر","عرض الصورة"], c:1} ],
+   [ {q:"كارت الشاشة بيتركب فين؟", a:["Expansion Slot على اللوحة الأم","في الشاشة نفسها","على الهارد"], c:0},
+     {q:"الهارد ديسك وظيفته؟", a:["معالجة","تخزين دائم للملفات","عرض"], c:1},
+     {q:"الـ RAM بتركب فين؟", a:["على اللوحة الأم","في الباور","في الشاشة"], c:0} ],
+   [ {q:"الباور سبلاي (Power Supply) وظيفته؟", a:["توصيل الكهربا للقطع","تخزين","معالجة"], c:0},
+     {q:"أنهي وحدة بتقيس سرعة المعالج؟", a:["الجيجا هرتز GHz","الفولت","الأمبير"], c:0},
+     {q:"الكروت (كارت شاشة/صوت) بتركب في ____", a:["slots التوسعة","الهارد","الرام"], c:0} ]
+ ]},
+ { name: "🔌 عالم اللوجيك جيتس", levels: [
+   [ {q:"AND بتطلع 1 لما ____", a:["أي مدخل 1","كل المداخل 1","كل المداخل 0"], c:1},
+     {q:"OR بتطلع 0 لما ____", a:["كل المداخل 0","أي مدخل 1","كلهم 1"], c:0},
+     {q:"NOT بتعمل ____", a:["تعكس الإشارة","تجمع","تمسح"], c:0} ],
+   [ {q:"NAND = ____", a:["OR+NOT","AND+NOT","XOR+NOT"], c:1},
+     {q:"NOR بتطلع 1 بس لما ____", a:["كل المداخل 0","كلهم 1","مختلفين"], c:0},
+     {q:"XOR بتطلع 1 لما المدخلين ____", a:["شبه بعض","مختلفين","1"], c:1} ],
+   [ {q:"AND: A=1, B=0 → ؟", a:["1","0"], c:1},
+     {q:"دخلنا 0 على NOT → ؟", a:["0","1"], c:1},
+     {q:"XOR: A=1, B=1 → ؟", a:["1","0"], c:1} ]
+ ]}
+];
+
+const PASS_LINE = "عاش يا بطل! المرحلة دي في الجيب 🔥";
+const FAIL_LINES = ["لسه يا صاحبي.. راجع وادخل تاني 💪","قريب! محاولة كمان وهتعديها 📚"];
+
+const store = (function(){ try { localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return localStorage; } catch(e) { return null; } })();
+let progress = {};
+try { progress = store ? (JSON.parse(store.getItem("wlvl") || "{}") || {}) : {}; } catch(e) { progress = {}; }
+let curW = 0, curL = 0, curQ = 0, lives = 2, correct = 0;
+
+function save(){ if(store){ try { store.setItem("wlvl", JSON.stringify(progress)); } catch(e){} } }
+function key(w,l){ return w + "-" + l; }
+function isDone(w,l){ return progress[key(w,l)] !== undefined; }
+function isOpen(w,l){
+  if(w === 0 && l === 0) return true;
+  if(l > 0) return isDone(w, l-1);
+  return isDone(w-1, WORLDS[w-1].levels.length - 1);
+}
+function show(id){ ["mapScreen","playScreen","resultScreen"].forEach(s => document.getElementById(s).style.display = s===id ? "flex":"none"); }
+
+function renderMap(){
+  show("mapScreen");
+  const box = document.getElementById("worlds");
+  box.innerHTML = "";
+  WORLDS.forEach((w, wi) => {
+    const wOpen = isOpen(wi, 0);
+    const wd = document.createElement("div");
+    wd.className = "world" + (wOpen ? "" : " locked");
+    let html = '<div class="world-title">' + (wOpen ? "" : "🔒 ") + w.name + "</div>";
+    html += '<div class="levels">';
+    w.levels.forEach((lv, li) => {
+      const open = isOpen(wi, li), done = isDone(wi, li);
+      const stars = done ? progress[key(wi,li)] : 0;
+      html += '<button class="level-node' + (done ? " done" : "") + (open ? "" : " locked") + '" ' +
+        (open ? 'onclick="startLevel(' + wi + ',' + li + ')"' : "disabled") + '>' +
+        (done ? "⭐" : (open ? (li+1) : "🔒")) +
+        '<span class="stars">' + (done ? "★".repeat(stars) + "☆".repeat(3-stars) : "") + "</span></button>";
+    });
+    html += "</div>";
+    wd.innerHTML = html;
+    box.appendChild(wd);
+  });
+}
+
+function startLevel(w, l){
+  curW = w; curL = l; curQ = 0; correct = 0; lives = 2;
+  show("playScreen");
+  document.getElementById("playTitle").textContent = WORLDS[w].name + " - مرحلة " + (l+1);
+  renderQ();
+}
+
+function renderQ(){
+  const q = WORLDS[curW].levels[curL][curQ];
+  document.getElementById("lives").textContent = "❤️".repeat(lives) + "🖤".repeat(2-lives);
+  document.getElementById("qnum").textContent = "سؤال " + (curQ+1) + " من 3 - محتاج 2 صح عشان تعدي";
+  document.getElementById("qtext").textContent = q.q;
+  document.getElementById("hostPlay").style.display = "none";
+  const box = document.getElementById("answers");
+  box.innerHTML = "";
+  q.a.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.className = "ans";
+    b.textContent = t;
+    b.onclick = () => pick(i, b);
+    box.appendChild(b);
+  });
+}
+
+function pick(i, btn){
+  const q = WORLDS[curW].levels[curL][curQ];
+  document.querySelectorAll(".ans").forEach(b => b.disabled = true);
+  if(i === q.c){
+    btn.classList.add("right");
+    correct++;
+  } else {
+    btn.classList.add("wrong");
+    document.querySelectorAll(".ans")[q.c].classList.add("right");
+    lives--;
+  }
+  setTimeout(() => {
+    if(lives <= 0){ levelEnd(false); return; }
+    curQ++;
+    if(curQ >= 3){ levelEnd(correct >= 2); } else renderQ();
+  }, 900);
+}
+
+function levelEnd(passed){
+  show("resultScreen");
+  if(passed){
+    const stars = correct;
+    const prev = progress[key(curW, curL)];
+    if(prev === undefined || stars > prev) progress[key(curW, curL)] = stars;
+    save();
+    document.getElementById("resEmoji").textContent = "🎉";
+    document.getElementById("resTitle").textContent = "عدّيت المرحلة!";
+    const allDone = WORLDS.every((w, wi) => w.levels.every((_, li) => isDone(wi, li)));
+    document.getElementById("resHost").innerHTML = "<b>المذيع:</b> " +
+      (allDone ? "يااااه! خلّصت العوالم كلها يا أحمد!! 🏆 انت رسمي بطل اللاسلكي.. مفيش سؤال يقف قدامك 🔥🔥" : PASS_LINE + " (" + correct + "/3)");
+  } else {
+    document.getElementById("resEmoji").textContent = "😅";
+    document.getElementById("resTitle").textContent = "المرحلة متعدّتش";
+    document.getElementById("resHost").innerHTML = "<b>المذيع:</b> " + FAIL_LINES[Math.floor(Math.random()*FAIL_LINES.length)];
+  }
+}
+
+function goMap(){ renderMap(); }
+function resetAll(){ if(confirm("متأكد تمسح كل التقدم؟")){ progress = {}; save(); renderMap(); } }
+
+renderMap();
+</script>
+</body>
+</html>
