@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مين هيكسب المليون - نسخة اللاسلكي</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: radial-gradient(ellipse at center, #1a2a6c 0%, #0a0f2e 70%);
+    color: #fff; min-height: 100vh; overflow-x: hidden;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .screen { width: 100%; max-width: 620px; padding: 16px; display: flex; flex-direction: column; align-items: center; }
+  h1 { color: #ffd700; font-size: 1.7rem; text-shadow: 0 0 18px rgba(255,215,0,.5); margin: 12px 0 4px; text-align: center; }
+  .subtitle { color: #9fb3ff; margin-bottom: 18px; font-size: .95rem; text-align: center; }
+  .host {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,215,0,.35);
+    border-radius: 14px; padding: 12px 16px; margin: 10px 0; width: 100%;
+    font-size: 1rem; line-height: 1.7; min-height: 56px;
+  }
+  .host b { color: #ffd700; }
+  .btn {
+    background: linear-gradient(180deg, #ffd700, #c9a400); color: #1a1a1a; border: none;
+    font-size: 1.15rem; font-weight: bold; padding: 14px 42px; border-radius: 40px;
+    cursor: pointer; margin-top: 14px; box-shadow: 0 4px 18px rgba(255,215,0,.35);
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(.96); }
+  .ladder-strip {
+    display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;
+    margin: 8px 0 12px; direction: rtl;
+  }
+  .ladder-strip span {
+    font-size: .68rem; padding: 3px 7px; border-radius: 10px;
+    background: rgba(255,255,255,.07); color: #8ea2e8;
+  }
+  .ladder-strip span.safe { border: 1px solid rgba(255,255,255,.35); color: #fff; }
+  .ladder-strip span.done { background: #2e7d32; color: #fff; }
+  .ladder-strip span.now { background: #ffd700; color: #111; font-weight: bold; }
+  .qnum { color: #9fb3ff; font-size: .85rem; margin-bottom: 6px; }
+  .question {
+    width: 100%; background: linear-gradient(180deg, #16245e, #0e1740);
+    border: 2px solid #ffd700; border-radius: 16px; padding: 18px;
+    font-size: 1.12rem; line-height: 1.8; text-align: center; margin-bottom: 14px;
+    box-shadow: 0 0 24px rgba(255,215,0,.15);
+  }
+  .answers { width: 100%; display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .ans {
+    background: linear-gradient(180deg, #101c4e, #0b1338);
+    border: 2px solid #3a5bd9; border-radius: 14px; padding: 13px 16px;
+    font-size: 1.02rem; cursor: pointer; text-align: right; color: #fff;
+    font-family: inherit; transition: background .25s, border-color .25s;
+  }
+  .ans:disabled { cursor: default; }
+  .ans .letter { color: #ffd700; font-weight: bold; margin-left: 8px; }
+  .ans.picked { background: #b57f00; border-color: #ffd700; animation: pulse .5s infinite alternate; }
+  .ans.right { background: #1b7a2f; border-color: #4caf50; animation: none; }
+  .ans.wrong { background: #8e1c1c; border-color: #e53935; animation: none; }
+  .ans.hidden-ans { visibility: hidden; }
+  @keyframes pulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+  .tools-row { display: flex; gap: 10px; margin-top: 14px; width: 100%; justify-content: center; flex-wrap: wrap; }
+  .lifeline {
+    background: rgba(255,255,255,.1); border: 1px solid #ffd700; color: #ffd700;
+    border-radius: 30px; padding: 9px 18px; font-size: .92rem; cursor: pointer; font-family: inherit;
+  }
+  .lifeline:disabled { opacity: .3; cursor: default; text-decoration: line-through; }
+  .walkaway {
+    background: transparent; border: 1px solid #9fb3ff; color: #9fb3ff;
+    border-radius: 30px; padding: 9px 18px; font-size: .92rem; cursor: pointer; font-family: inherit;
+  }
+  .money-now { color: #ffd700; font-weight: bold; font-size: 1.05rem; margin-top: 10px; }
+  .big-end { font-size: 2.6rem; margin: 10px 0; }
+  .end-money { color: #ffd700; font-size: 1.5rem; font-weight: bold; margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<div class="screen" id="startScreen">
+  <h1>🏆 مين هيكسب المليون؟</h1>
+  <div class="subtitle">نسخة معهد اللاسلكي ⚡ من محاضراتك يا أحمد</div>
+  <div class="host" id="hostStart"><b>المذيع:</b> أهلاً بيك يا أحمد في مين هيكسب المليون! 🎤 ١٥ سؤال من محاضراتك: كهربا وكمبيوتر ولوجيك.. معاك مساعدتين: ٥٠:٥٠ وتلميح مني أنا. جاهز يا معلم؟ 😎</div>
+  <button class="btn" onclick="startGame()">يلا نبدأ 🚀</button>
+</div>
+
+<div class="screen" id="gameScreen" style="display:none">
+  <div class="ladder-strip" id="ladder"></div>
+  <div class="qnum" id="qnum"></div>
+  <div class="question" id="qtext"></div>
+  <div class="answers" id="answers"></div>
+  <div class="host" id="hostGame" style="display:none"></div>
+  <div class="tools-row">
+    <button class="lifeline" id="ll5050" onclick="use5050()">✂️ ٥٠ : ٥٠</button>
+    <button class="lifeline" id="llHint" onclick="useHint()">💡 تلميح المذيع</button>
+    <button class="walkaway" onclick="walkAway()">🏃 انسحب بالفلوس</button>
+  </div>
+  <div class="money-now" id="moneyNow"></div>
+</div>
+
+<div class="screen" id="endScreen" style="display:none">
+  <div class="big-end" id="endEmoji">🏆</div>
+  <h1 id="endTitle"></h1>
+  <div class="end-money" id="endMoney"></div>
+  <div class="host" id="hostEnd"></div>
+  <button class="btn" onclick="location.reload()">العب تاني 🔁</button>
+</div>
+
+<script>
+const MONEY = [100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
+const SAFE = {4:1000, 9:32000};
+
+const QUESTIONS = [
+ {q:"في توصيلة السيريز (Series)، إيه الحاجة اللي بتفضل ثابتة في كل المقاومات؟", a:["الجهد Voltage","التيار Current","القدرة Power","المقاومة نفسها"], c:1, hint:"افتكر: السيريز سكة واحدة.. الحاجة اللي ماشية في السكة دي هي نفسها في كل حتة."},
+ {q:"قانون أوم بيقول إن V = ؟", a:["I ÷ R","R ÷ I","I × R","I + R"], c:2, hint:"الجهد بيساوي التيار مضروب في حاجة.. حاجة بتقاوم 😉"},
+ {q:"تلات مقاومات على السيريز: 2Ω و 3Ω و 5Ω.. المقاومة المكافئة كام؟", a:["30Ω","10Ω","3.3Ω","1Ω"], c:1, hint:"في السيريز بنجمعهم على بعضهم عادي."},
+ {q:"بطارية 12V عليها مقاومتين سيريز متساويين.. نصيب كل مقاومة من الجهد كام؟", a:["12V","24V","3V","6V"], c:3, hint:"المتساوي بيقسّم الجهد بالنص."},
+ {q:"لو مقاومة اتقطعت في دائرة سيريز، إيه اللي هيحصل؟", a:["التيار يزيد","الباقي يشتغل عادي","التيار يقطع في الدائرة كلها","الجهد يزيد"], c:2, hint:"السيريز سكة واحدة.. لو السكة اتقطعت؟"},
+ {q:"الكمبيوتر بيتكون من إيه؟", a:["Hardware + Software بس","Hardware + Software + Users","Software + Internet","Hardware + Users بس"], c:1, hint:"تلات حاجات.. مش بس جهاز وبرامج، في حد بيستخدم 😉"},
+ {q:"أنهي واحد من دول يعتبر Input Device؟", a:["Monitor","Printer","Keyboard","Speaker"], c:2, hint:"دي الحاجة اللي بتدخّل بيها بيانات للجهاز بإيدك."},
+ {q:"الـ RAM بتمسح اللي عليها لما الجهاز يقفل؟", a:["آه، ذاكرة مؤقتة","لا، دائمة زي ROM","بس لو الويندوز باز","بس في اللابتوب"], c:0, hint:"اسمها Random Access Memory.. مؤقتة وشغالة بس والجهاز شغال."},
+ {q:"اللوحة الأم في الكمبيوتر اسمها إيه؟", a:["CPU","RAM","Motherboard","Hard Disk"], c:2, hint:"كل حاجة بتركب عليها.. أم الكل 😄"},
+ {q:"الـ CPU وظيفته إيه في الكمبيوتر؟", a:["تخزين الملفات","معالجة البيانات وتنفيذ الأوامر","عرض الصورة","تشغيل الصوت"], c:1, hint:"ده مخ الجهاز 🧠"},
+ {q:"بوابة AND بتطلع 1 إمتى؟", a:["لما أي مدخل يبقى 1","لما كل المداخل تبقى 1","لما كل المداخل تبقى 0","مستحيل تطلع 1"], c:1, hint:"AND يعني 'و'.. لازم ده وده يبقوا 1."},
+ {q:"بوابة OR بتطلع 0 إمتى؟", a:["لما كل المداخل تبقى 0","لما أي مدخل يبقى 1","لما المدخلين 1","أبداً"], c:0, hint:"OR محتاجة واحد بس يبقى 1 عشان تطلع 1."},
+ {q:"بوابة NOT بتعمل إيه؟", a:["بتجمع الإشارات","بتكبر الإشارة","بتعكس الإشارة (0 تبقى 1 والعكس)","بتمسح الإشارة"], c:2, hint:"اسمها Inverter كمان 😉"},
+ {q:"بوابة NAND عبارة عن إيه؟", a:["OR + NOT","AND + NOT","XOR + NOT","NOT + NOT"], c:1, hint:"شيل الـ N وحط مكانها.. عكس الـ AND."},
+ {q:"بوابة XOR بتطلع 1 إمتى؟", a:["لما المدخلين زي بعض","لما المدخلين مختلفين","لما كلهم 1","لما كلهم 0"], c:1, hint:"XOR بتحب الاختلاف 😄 لو شبه بعض تطلع 0."}
+];
+
+const BANTER_RIGHT = [
+ "برافو عليك يا وحش! 🔥",
+ "إجابة صح يا معلم أحمد! كده يا باشا 👏",
+ "صح! انت رايح على المليون يا نجم ⭐",
+ "عاش يا بطل! الإجابة صحيحة 💪",
+ "يا سلام عليك! دي كانت سهلة عليك 😎"
+];
+const BANTER_WRONG = [
+ "للأسف غلط يا أحمد.. بس متزعلش، المذاكرة بتتصلح 📚",
+ "إجابة غلط.. ركز في المحاضرة دي تاني يا صاحبي 😅",
+ "يا نهار أسود! غلط.. بس يلا نرجع نذاكرها 💪"
+];
+const FINAL_ASK = ["إجابة نهائية؟ 🤔","متأكد يا معلم؟","ركز كده قبل ما تقفل عليها 😏"];
+
+let level = 0, used5050 = false, usedHint = false, locked = false;
+
+function show(id){ ["startScreen","gameScreen","endScreen"].forEach(s=>document.getElementById(s).style.display = s===id ? "flex":"none"); }
+
+function startGame(){ show("gameScreen"); renderLevel(); }
+
+function renderLadder(){
+  const lad = document.getElementById("ladder");
+  lad.innerHTML = "";
+  for(let i = MONEY.length-1; i >= 0; i--){
+    const s = document.createElement("span");
+    s.textContent = MONEY[i].toLocaleString("en");
+    if(SAFE[i]) s.classList.add("safe");
+    if(i < level) s.classList.add("done");
+    if(i === level) s.classList.add("now");
+    lad.appendChild(s);
+  }
+}
+
+function renderLevel(){
+  locked = false;
+  renderLadder();
+  const q = QUESTIONS[level];
+  document.getElementById("qnum").textContent = "سؤال " + (level+1) + " من ١٥";
+  document.getElementById("qtext").textContent = q.q;
+  document.getElementById("moneyNow").textContent = "السؤال ده بـ " + MONEY[level].toLocaleString("en") + " جنيه 💰";
+  const host = document.getElementById("hostGame");
+  host.style.display = "none";
+  const box = document.getElementById("answers");
+  box.innerHTML = "";
+  const letters = ["أ","ب","ج","د"];
+  q.a.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.className = "ans"; b.id = "ans" + i;
+    b.innerHTML = '<span class="letter">' + letters[i] + '.</span>' + t;
+    b.onclick = () => pick(i);
+    box.appendChild(b);
+  });
+}
+
+function pick(i){
+  if(locked) return;
+  locked = true;
+  const q = QUESTIONS[level];
+  const btn = document.getElementById("ans" + i);
+  btn.classList.add("picked");
+  document.querySelectorAll(".ans").forEach(b => b.disabled = true);
+  setTimeout(() => {
+    btn.classList.remove("picked");
+    if(i === q.c){
+      btn.classList.add("right");
+      showHost(randomOf(BANTER_RIGHT));
+      setTimeout(() => {
+        level++;
+        if(level >= QUESTIONS.length){ endGame(true, MONEY[MONEY.length-1]); }
+        else renderLevel();
+      }, 1800);
+    } else {
+      btn.classList.add("wrong");
+      document.getElementById("ans" + q.c).classList.add("right");
+      showHost(randomOf(BANTER_WRONG) + "<br>الصح كان: <b>" + q.a[q.c] + "</b>");
+      const won = guaranteedMoney();
+      setTimeout(() => endGame(false, won), 2600);
+    }
+  }, 1100);
+}
+
+function guaranteedMoney(){
+  let best = 0;
+  for(const k in SAFE){ if(level > Number(k)) best = SAFE[k]; }
+  return best;
+}
+
+function use5050(){
+  if(used5050 || locked) return;
+  used5050 = true;
+  document.getElementById("ll5050").disabled = true;
+  const q = QUESTIONS[level];
+  const wrongs = [0,1,2,3].filter(i => i !== q.c);
+  wrongs.sort(() => Math.random() - .5);
+  document.getElementById("ans" + wrongs[0]).classList.add("hidden-ans");
+  document.getElementById("ans" + wrongs[1]).classList.add("hidden-ans");
+  showHost("<b>المذيع:</b> شيلنا إجابتين غلط.. فاضل اتنين، ربنا يستر 😄");
+}
+
+function useHint(){
+  if(usedHint || locked) return;
+  usedHint = true;
+  document.getElementById("llHint").disabled = true;
+  showHost("<b>المذيع:</b> " + QUESTIONS[level].hint);
+}
+
+function walkAway(){
+  if(locked) return;
+  const won = level > 0 ? MONEY[level-1] : 0;
+  endGame(true, won, true);
+}
+
+function showHost(html){
+  const h = document.getElementById("hostGame");
+  h.innerHTML = html;
+  h.style.display = "block";
+}
+
+function endGame(won, amount, walked){
+  show("endScreen");
+  const e = document.getElementById("endEmoji");
+  const t = document.getElementById("endTitle");
+  const m = document.getElementById("endMoney");
+  const h = document.getElementById("hostEnd");
+  if(walked){
+    e.textContent = "🏃"; t.textContent = "انسحبت بذكاء!";
+    m.textContent = amount.toLocaleString("en") + " جنيه";
+    h.innerHTML = "<b>المذيع:</b> قرار محترم يا أحمد! انسحاب في وقت صح أحسن من مغامرة غلط 👌 العب تاني وجرب توصل للمليون!";
+  } else if(won && amount >= 1000000){
+    e.textContent = "🏆"; t.textContent = "كسبت المليون!!!";
+    m.textContent = "1,000,000 جنيه 🎉";
+    h.innerHTML = "<b>المذيع:</b> يااااااااااااااه!! 🎉🎉 أحمد كسب المليون! انت رسمي بقت دكتور في اللاسلكي يا وحش 🔥🔥";
+  } else if(won){
+    e.textContent = "🎉"; t.textContent = "مبروك!";
+    m.textContent = amount.toLocaleString("en") + " جنيه";
+    h.innerHTML = "<b>المذيع:</b> أداء جامد يا أحمد! 💪 جرب تاني عشان المليون مستنيك!";
+  } else {
+    e.textContent = "😅"; t.textContent = "المشوار وقف هنا";
+    m.textContent = amount > 0 ? "كسبت " + amount.toLocaleString("en") + " جنيه (مبلغ الأمان)" : "مفيش فلوس المرة دي";
+    h.innerHTML = "<b>المذيع:</b> متزعلش يا صاحبي! ذاكر المحاضرة دي تاني وتعالى ارجع.. المليون لسه مكانه فاضي 📚🔥";
+  }
+}
+
+function randomOf(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+</script>
+</body>
+</html>
